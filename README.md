@@ -50,4 +50,4 @@ Run `python -B -m unittest discover -s tests -v` from the repository. Fixtures a
 
 ## License
 
-[MIT](LICENSE). The site includes [lottie-web under its own MIT license](docs/player-license.txt).
+[MIT](LICENSE)
