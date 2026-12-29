@@ -1,5 +1,7 @@
 # Optimize Storage Skill
 
+[![Latest release](https://img.shields.io/github/v/release/MelnixDev/optimize-storage-skill?label=release&color=16745b)](https://github.com/MelnixDev/optimize-storage-skill/releases/latest)
+
 Help AI agents reuse files and keep caches small during video editing, deep research, coding and other file-heavy work.
 
 [See how it works across tasks](skills/optimize-storage/references/best-practices.md)
