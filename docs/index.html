@@ -29,20 +29,28 @@ aside{width:min(760px,92%);margin:0 auto;flex:1;display:flex;flex-direction:colu
 .top small{display:block}
 #review{max-width:575px;margin-left:40px}
 .result,#cleared{margin-left:40px}
-#reply{max-width:60ch}
+.reply{max-width:60ch}
 .suggestions{display:flex;gap:8px;flex-wrap:wrap;margin-left:40px}
 .suggestions button{font-size:14px;background:#e8efe7;padding:9px 14px}
 .suggestions button:hover{background:#d5e7db}
 .top b:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#48a27a;margin-right:8px}
 .assistant{display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:start}
 .avatar{display:grid;place-items:center;width:30px;height:30px;background:#123e36;border-radius:10px;color:#ff8755;font-weight:bold;letter-spacing:1px}
-#reply{color:#344d47}
+.reply{color:#344d47}
 #review{background:white;border:1px solid #dfe5dd;border-radius:17px;padding:14px 16px}
 #review fieldset{margin:0 0 12px}
 #keep{background:white;border:1px solid #d3ddd4;border-radius:12px}
 #keep:hover{background:#e5eee7}
 #cleared{font-size:12px}
-form:focus-within{outline:2px solid #38775f}
+input[type=text]:focus{outline:none}
+form:focus-within{border-color:#38775f}
+form.keyboard:focus-within{outline:2px solid #38775f;outline-offset:3px}
+main{height:100dvh}
+aside{min-height:0}
+.thread{overflow-y:auto;overscroll-behavior:contain;padding:8px;scrollbar-width:thin}
+form,.top{flex:none}
+aside details[open]{max-height:30vh;overflow:auto}
+
 
 #send{flex:none}
 
@@ -65,7 +73,7 @@ aside summary{font-size:13px;color:#476259}
 [hidden]{display:none!important}
 .chat{font-size:17px;margin:17px 0;overflow-wrap:anywhere}
 .chat b{display:block;margin-bottom:4px}
-#user{background:#e2ede5;padding:11px 15px;border-radius:18px 18px 4px 18px;margin-left:auto;max-width:85%;width:fit-content}
+.user{background:#e2ede5;padding:11px 15px;border-radius:18px 18px 4px 18px;margin-left:auto;max-width:85%;width:fit-content}
 form{display:flex;align-items:center;background:white;border:1px solid #ced8d0;border-radius:22px;padding:9px;gap:5px;margin:24px 0 12px;box-shadow:0 3px 8px #153d3308}
 input[type=text]{min-width:0;flex:1;background:transparent;border:0;padding:9px;color:inherit;font:inherit;font-size:16px}
 #send,#approve{background:#123e36;color:white;padding:11px 16px;border-radius:14px}
@@ -103,8 +111,8 @@ label{font-size:13px;gap:5px}.suggestions{margin-left:0}
 <aside aria-label="Interactive storage demo">
 <div class="top"><div><b>Interactive demo</b><small>Sample data only. No disk access.</small></div><button type="button" id="reset" hidden>↻ Restart</button></div>
 <div class="thread">
-<div class="chat" id="user" hidden></div>
-<div class="chat assistant"><span aria-hidden="true" class="avatar">///</span><div><b>Optimize Storage</b><div id="reply" aria-live="polite">I can help shrink a sample export. You choose which extra copies to leave out.</div></div></div>
+<div id="history" role="log"></div>
+<div id="welcome" class="chat assistant"><span aria-hidden="true" class="avatar">///</span><div><b>Optimize Storage</b><div class="reply" aria-live="polite">I can help shrink a sample export. You choose which extra copies to leave out.</div></div></div>
 <div class="suggestions" id="suggestions"><button>Help me save space.</button><button>Just show me duplicates.</button></div>
 <div id="review" hidden>
 <fieldset>
@@ -115,11 +123,11 @@ label{font-size:13px;gap:5px}.suggestions{margin-left:0}
 </fieldset>
 <div class="actions"><button id="approve" type="button">Approve cleanup</button><button type="button" id="keep">Keep all</button></div>
 </div>
-<small id="cleared" aria-live="polite">Nothing removed · 0 MB</small>
+<small hidden id="cleared" aria-live="polite">Nothing removed · 0 MB</small>
 <div class="result" hidden><div id="ring" aria-hidden="true"></div><div><strong id="amount"></strong><small id="summary"></small></div></div>
 </div>
 <form autocomplete="off">
-<input type="text" aria-label="Your request" maxlength="160" required value="Help me save space." placeholder="Ask about duplicate files">
+<input type="text" aria-label="Your request" maxlength="160" required placeholder="Ask about this project…">
 <button id="send" aria-label="Send request">↑</button>
 </form>
 <noscript>Enable JavaScript to try the interactive example.</noscript>
@@ -137,13 +145,33 @@ const checks=[...document.querySelectorAll('fieldset input')]
 const groups=[[250,5554865],[64,23487266],[460,12669302]]
 const result=document.querySelector('.result'), reduced=matchMedia('(prefers-reduced-motion: reduce)')
 const mb=n=>(n/1e6).toFixed(2)+' MB'
-let timer,chart
-function selection(){
+const thread=document.querySelector('.thread')
+const historyLog=$('history')
+const removed=new Set()
+let timer,chart,reply
+document.addEventListener('keydown',e=>{if(e.key==='Tab')form.classList.add('keyboard')})
+document.addEventListener('pointerdown',()=>form.classList.remove('keyboard'))
+function scrollEnd(){thread.scrollTop=thread.scrollHeight}
+function message(text,user=false){
+  const node=user?document.createElement('div'):$('welcome').cloneNode(true)
+  node.removeAttribute('id')
+  node.hidden=false
+  if(user)node.className='chat user'
+  const body=user?node:node.querySelector('.reply')
+  body.textContent=text
+  historyLog.append(node)
+  return body
+}
+function totals(test){
   let count=0,bytes=0
-  checks.forEach((box,i)=>{if(box.checked){count+=groups[i][0];bytes+=groups[i][1]}})
-  $('approve').disabled=!count
-  $('approve').textContent='Approve · '+mb(bytes)
+  groups.forEach(([n,b],i)=>{if(test(i)){count+=n;bytes+=b}})
   return {count,bytes}
+}
+function selection(){
+  const chosen=totals(i=>!removed.has(i)&&checks[i].checked)
+  $('approve').disabled=!chosen.count
+  $('approve').textContent='Approve · '+mb(chosen.bytes)
+  return chosen
 }
 checks.forEach(box=>box.onchange=selection)
 function finish(allow){
@@ -151,21 +179,25 @@ function finish(allow){
   const {count,bytes}=selection()
   if(allow&&!count)return
   $('review').hidden=true
-  $('cleared').hidden=allow
-  $('reply').textContent=allow?'In the demo, I left out '+count+' extra copies and kept all 1,279 unique files.':'I kept all 2,053 files. Nothing was removed.'
+  $('cleared').hidden=true
+  message(allow?'Approve · '+mb(bytes):'Keep all',true)
   if(allow){
+    checks.forEach((box,i)=>{if(box.checked)removed.add(i)})
+    const total=totals(i=>removed.has(i))
+    message('I left out '+count+' extra copies. All 1,279 unique files are still in the sample export.')
     result.hidden=false
-    $('amount').textContent=mb(bytes)+' saved'
-    $('summary').textContent='300.89 → '+mb(300892011-bytes)+' in the demo'
-    const share=bytes/300892011*100
+    $('amount').textContent=mb(total.bytes)+' saved'
+    $('summary').textContent='300.89 → '+mb(300892011-total.bytes)+' in the demo'
+    const share=total.bytes/300892011*100
     $('ring').style.background='conic-gradient(#103e36 '+(100-share)+'%,#ff521c 0)'
-    if(count===774&&window.lottie&&!reduced.matches&&location.protocol!=='file:'){
+    if(removed.size===3&&window.lottie&&!reduced.matches&&location.protocol!=='file:'){
       $('ring').style.background=''
       chart=lottie.loadAnimation({container:$('ring'),renderer:'svg',loop:false,autoplay:true,path:'share.json'})
       chart.addEventListener('data_failed',()=>$('ring').replaceChildren())
     }
-  }
-  $('reset').focus()
+  }else message('Nothing was removed. I kept all remaining files.')
+  scrollEnd()
+  promptField.focus({preventScroll:true})
 }
 $('approve').onclick=()=>finish(true)
 $('keep').onclick=()=>finish(false)
@@ -173,34 +205,43 @@ $('reset').onclick=()=>{
   clearTimeout(timer)
   chart?.destroy()
   chart=null
+  removed.clear()
+  historyLog.replaceChildren()
   $('ring').replaceChildren()
-  $('user').hidden=$('review').hidden=result.hidden=$('reset').hidden=true
-  $('reply').className=''
-  $('reply').textContent='I can help shrink a sample export. You choose which extra copies to leave out.'
-  $('cleared').hidden=form.hidden=false
-  $('suggestions').hidden=false
+  $('review').hidden=result.hidden=$('reset').hidden=$('cleared').hidden=true
+  $('suggestions').hidden=$('send').disabled=false
   form.reset()
   promptField.focus()
 }
 form.onsubmit=e=>{
   e.preventDefault()
   const request=promptField.value.trim()
-  if(!request||form.hidden)return
-  $('user').textContent=request
-  $('reset').hidden=$('user').hidden=false
-  $('suggestions').hidden=form.hidden=true
-  $('reply').textContent='Checking 2,053 sample files…'
-  $('reply').className='busy'
+  if(!request||$('send').disabled)return
+  if(!$('review').hidden)message('Previous selection canceled. Nothing was removed.')
+  if(!result.hidden)message($('amount').textContent+' in total.')
+  $('suggestions').hidden=$('review').hidden=result.hidden=$('cleared').hidden=true
+  $('reset').hidden=false
+  promptField.value=''
+  message(request,true)
+  const remaining=totals(i=>!removed.has(i))
+  reply=message('Checking '+(1279+remaining.count).toLocaleString('en-US')+' sample files…')
+  reply.classList.add('busy')
+  $('send').disabled=true
+  scrollEnd()
   const readOnly=/only scan|scan only|don.t (delete|remove|clean)|do not (delete|remove|clean)|no deletion|just (scan|show)|не видал|не чіпай/i.test(request)
   timer=setTimeout(()=>{
-    $('reply').className=''
-    $('reply').textContent='I found 774 extra copies totaling 41.71 MB. '+(readOnly?'I left everything in place.':'This sample export needs only one copy of each file. The original project stays untouched.')
-    if(!readOnly){
-      checks.forEach(box=>box.checked=false)
+    $('send').disabled=false
+    reply.classList.remove('busy')
+    reply.textContent=remaining.count?'I found '+remaining.count+' extra copies totaling '+mb(remaining.bytes)+'. '+(readOnly?'I left everything in place.':'This sample export needs only one copy of each file. The original project stays untouched.'):'No extra copies remain. All 1,279 unique files are still here.'
+    if(!readOnly&&remaining.count){
+      checks.forEach((box,i)=>{box.checked=false;box.closest('label').hidden=removed.has(i)})
       selection()
       $('review').hidden=false
-      checks[0].focus({preventScroll:true})
     }
-  },reduced.matches?0:1400)
+    const saved=41711433-remaining.bytes
+    $('cleared').textContent=saved?mb(saved)+' saved so far':'Nothing removed · 0 MB'
+    $('cleared').hidden=false
+    scrollEnd()
+  },reduced.matches?0:1000)
 }
 </script></body></html>
