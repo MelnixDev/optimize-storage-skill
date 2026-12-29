@@ -1,6 +1,6 @@
 ---
 name: optimize-storage
-description: Help AI agents avoid duplicate downloads, oversized intermediate files and stale caches during video and audio editing, research, web browsing, document processing, data analysis, coding, testing and other file-heavy tasks. Use for storage planning, read-only duplicate scans and scoped cleanup proposals.
+description: Help AI agents avoid duplicate downloads, oversized intermediate files and stale caches during video and audio editing, deep research, web browsing, document processing, data analysis, coding, testing and other file-heavy tasks. Use for storage planning, read-only duplicate scans and scoped cleanup proposals.
 ---
 
 # Optimize Storage

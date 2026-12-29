@@ -2,7 +2,8 @@
 
 | Workload | Useful default | When to keep more |
 | --- | --- | --- |
-| Research and browsing | Keep a source list with URLs, access dates and short notes. Reuse verified downloads across questions. | Retain cited evidence, relevant versions and page references so conclusions can be checked. |
+| Large caches | Check the tool’s own size report and eviction settings. Reuse valid entries and set a project budget when authorized. | Preserve offline inputs and active jobs. Ask before evicting entries. |
+| Deep research and browsing | Keep a source list with URLs, access dates and short notes. Reuse verified downloads across questions. | Retain cited evidence, relevant versions and page references so conclusions can be checked. |
 | Video editing | Reuse proxies, extracted frames and previews when source and edit settings match. Render only changed sections when supported. | Protect camera originals, project files, timelines and linked assets. Verify the final export and relink a test copy before retiring intermediates. |
 | Audio and transcription | Share one approved working track and reuse timestamped transcripts. | Preserve original recordings, stems and edits needed for remixing or subtitle sync. |
 | Documents and OCR | Process pages in batches and reuse extracted text by source revision and page number. | Keep original scans, annotations and page mappings until review is complete. |

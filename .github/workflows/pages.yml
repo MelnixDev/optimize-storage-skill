@@ -1,8 +1,6 @@
 name: Pages and HTTP security
 on:
-  workflow_run:
-    workflows: ["Storage tests"]
-    types: [completed]
+  push:
     branches: [main]
   schedule:
     - cron: '17 4 * * *'
@@ -14,7 +12,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   publish:
-    if: github.event_name == 'workflow_run' && github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_sha == github.sha
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     environment: github-pages
     permissions:
@@ -25,6 +23,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
+      - run: python3 -B -m unittest discover -s tests -v
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa
         with:
           path: docs
@@ -36,7 +35,7 @@ jobs:
           ORIGIN_IP: ${{ secrets.PAGES_ORIGIN_IP }}
         run: bash scripts/qa/check-production-security.sh "$URL"
   monitor:
-    if: github.event_name != 'workflow_run' && github.ref == 'refs/heads/main'
+    if: github.event_name != 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
