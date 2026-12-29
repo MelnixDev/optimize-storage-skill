@@ -22,15 +22,10 @@ button{border:none;background:none;padding:7px 10px;border-radius:18px}
 button:hover,summary:hover{background:#e5eee7}
 :focus-visible{outline:3px solid #c44512;outline-offset:4px}
 small{font-size:13px;color:#51665f}
-aside{padding:30px 32px;background:#eef1e8;border-radius:26px}
+aside{min-width:0;padding:30px 32px;background:#eef1e8;border-radius:26px}
 .top,.result,nav{display:flex;align-items:center;gap:16px}
 .top{justify-content:space-between}
 .top b{font:600 12px monospace;letter-spacing:1px;text-transform:uppercase}
-ol{list-style:none;padding:0;margin:20px 0 16px}
-li{display:flex;gap:15px;margin-top:22px}
-li span{flex:none;display:grid;place-items:center;border-radius:50%;width:30px;height:30px;background:white;font-size:14px;font-weight:bold}
-li b{display:block;font-size:16px;letter-spacing:-.25px}
-li div{font-size:15px;color:#39564e}
 .result{margin:18px 0 10px;gap:16px}
 #ring{width:105px;aspect-ratio:1;flex:none}
 #ring:empty{border-radius:50%;background:conic-gradient(#103e36 86.14%,#ff521c 0);mask:radial-gradient(closest-side,transparent 68%,black 69%)}
@@ -44,21 +39,35 @@ details[open] summary:after{content:" −"}
 details p{font-size:14px;margin:10px 0 0}
 aside summary{font-size:13px;color:#476259}
 @keyframes show{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
-@keyframes pulse{0%,75%{background:#123e36;color:white}100%{background:white;color:#123e36}}
+[hidden]{display:none!important}
+.chat{font-size:15px;margin:17px 0;overflow-wrap:anywhere}
+.chat b{display:block;margin-bottom:4px}
+#user{background:#fff;padding:11px 15px;border-radius:16px 16px 2px 16px;margin-left:12%}
+form{display:flex;align-items:center;background:white;border-radius:16px;padding:7px;gap:6px;margin:16px 0}
+input[type=text]{min-width:0;flex:1;background:transparent;border:0;padding:9px;color:inherit;font:inherit;font-size:16px}
+#send,#approve{background:#123e36;color:white;padding:11px 16px;border-radius:14px}
+#send:hover,#approve:hover{background:#215d50}
+button:disabled{opacity:.55;cursor:default}
+fieldset{border:0;padding:0;min-width:0;margin:12px 0}
+legend{font-size:14px;font-weight:bold;margin-bottom:4px}
+label{display:flex;align-items:center;gap:7px;padding:7px 0;cursor:pointer;font-size:14px}
+label span{margin-left:auto;font-variant-numeric:tabular-nums}
+input[type=checkbox]{width:17px;height:17px;accent-color:#123e36}
+.actions{display:flex;gap:6px;flex-wrap:wrap}
+#cleared{display:block;margin:10px 0}
 @media(prefers-reduced-motion:no-preference){
-.play li,.play .result{animation:show .48s ease-out both;animation-delay:var(--delay,0s)}
-.play li span{animation:pulse 1.45s both;animation-delay:var(--delay,0s)}
-.play li+li{--delay:1.45s}
-.play .result{--delay:2.9s}
+.chat,#review,.result{animation:show .3s ease-out}
+.busy:after{content:"";display:block;width:100%;height:4px;margin-top:12px;background:#ff521c;transform-origin:left;animation:scan 1.4s ease-out}
+@keyframes scan{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 }
 @media(max-width:800px){
 main{max-width:510px;padding:30px 0}header{margin-bottom:32px}section{grid-template-columns:1fr;gap:28px}
 h1{font-size:clamp(38px,9vw,54px)}p{margin:14px 0 18px;font-size:16px}
-aside{padding:20px}li{gap:10px;margin-top:14px}ol{margin:14px 0}
+aside{padding:20px}
 #ring{width:76px}.result{gap:10px}strong{font-size:24px}.result small{font-size:12px}
 }
 @media(max-width:380px){aside{padding:14px}strong{font-size:21px}#ring{width:58px}}
-@media(prefers-reduced-motion:reduce){button{display:none}}
+
 </style></head>
 <body><main>
 <header><i aria-hidden="true"></i>Optimize Storage Skill</header>
@@ -69,51 +78,102 @@ aside{padding:20px}li{gap:10px;margin-top:14px}ol{margin:14px 0}
 <nav><a href="optimize-storage.zip" download>Download skill ↓</a><small>ZIP · 3 files · 6.0 KiB</small></nav>
 <details><summary>How to install</summary><p>Review the ZIP and extract the <b>optimize-storage</b> folder into your assistant’s skills directory. Ask it to use Optimize Storage on your next task. The guidance works without Python. Only the optional read-only scanner needs Python 3.10+.</p><p><a href="https://github.com/MelnixDev/optimize-storage-skill">View on GitHub ↗</a></p></details>
 </div>
-<aside>
-<div class="top"><b>See how it works</b><button type="button" hidden>↻ Replay</button></div>
-<ol>
-<li><span>1</span><div><b>You ask</b><code>$optimize-storage</code> Help me save space in this project.</div></li>
-<li><span>2</span><div><b>Your assistant replies</b>“I found 774 duplicate files. Want to review them together?”</div></li>
-</ol>
-<div class="result"><div id="ring" aria-hidden="true"></div><div><strong aria-label="41.71 MB potential savings"><span aria-hidden="true" id="amount">41.71</span> MB</strong><small>Potential savings · 13.9% of the total</small></div></div>
-<details><summary>How we measured this</summary><p>We built a temporary dataset from one local project, using SHA-256 to group identical content. We verified all 2,053 inputs byte for byte against 1,279 saved files. This measures file contents only. No originals were deleted.</p><p>The assistant can follow this pattern when duplicate paths are unnecessary. The skill provides instructions and an optional read-only scanner. It does not automatically rewrite your files.</p></details>
+<aside aria-label="Interactive storage demo">
+<div class="top"><b>Interactive demo</b><button type="button" id="reset" hidden>↻ Restart</button></div>
+<small>Sample project only. No access to your files.</small>
+<div class="chat" id="user" hidden></div>
+<div class="chat" aria-live="polite"><b>Optimize Storage</b><div id="reply">Want to see where you could save space? Send a request to try it.</div></div>
+<form autocomplete="off">
+<input type="text" aria-label="Your request" maxlength="160" required value="Help me save space." placeholder="Ask about duplicate files">
+<button id="send">Send ↑</button>
+</form>
+<div id="review" hidden>
+<fieldset>
+<legend>Choose extra copies to remove in the demo</legend>
+<label><input type="checkbox" checked>297 under 16 KiB<span>2.51 MB</span></label>
+<label><input type="checkbox" checked>424 from 16 to &lt;64 KiB<span>11.08 MB</span></label>
+<label><input type="checkbox" checked>53 at 64 KiB or more<span>28.12 MB</span></label>
+</fieldset>
+<div class="actions"><button id="approve" type="button">Approve cleanup</button><button type="button" id="keep">Keep all</button></div>
+</div>
+<small id="cleared" aria-live="polite">Removed so far · 0 MB</small>
+<div class="result" hidden><div id="ring" aria-hidden="true"></div><div><strong id="amount"></strong><small id="summary"></small></div></div>
+<noscript>Enable JavaScript to try the interactive example.</noscript>
+<details><summary>How we measured this</summary><p>This scripted demo uses aggregate counts. Requests stay in your browser. We built a temporary dataset from one local project, using SHA-256 to group identical content. We verified all 2,053 inputs byte for byte against 1,279 saved files. This measures file contents only. No originals were deleted.</p><p>The assistant can follow this pattern when duplicate paths are unnecessary. The skill provides instructions and an optional read-only scanner. It does not automatically rewrite your files.</p></details>
 </aside>
 </section>
 </main>
 <script src="player.9588432bec.js"></script>
 <script>
-const demo=document.querySelector('aside'), replay=document.querySelector('button')
-const ring=document.querySelector('#ring'), reduced=matchMedia('(prefers-reduced-motion: reduce)')
-const amount=document.querySelector('#amount')
-let chart, timer, frame
-function play(){
-  clearTimeout(timer)
-  cancelAnimationFrame(frame)
-  amount.textContent='41.71'
-  demo.classList.remove('play')
-  if(reduced.matches){chart?.goToAndStop(99,true);return}
-  void demo.offsetWidth
-  demo.classList.add('play')
-  chart?.goToAndStop(0,true)
-  amount.textContent='0.00'
-  timer=setTimeout(()=>{
-    chart?.goToAndPlay(0,true)
-    const start=performance.now()
-    function tick(now){
-      const t=Math.max(0,Math.min(1,(now-start)/1800))
-      amount.textContent=(41.71*(1-(1-t)**2)).toFixed(2)
-      if(t<1)frame=requestAnimationFrame(tick)
+const $=id=>document.getElementById(id)
+const form=document.querySelector('form'), promptField=form.querySelector('input')
+const checks=[...document.querySelectorAll('fieldset input')]
+const groups=[[297,2514320],[424,11080779],[53,28116334]]
+const result=document.querySelector('.result'), reduced=matchMedia('(prefers-reduced-motion: reduce)')
+const mb=n=>(n/1e6).toFixed(2)+' MB'
+let timer,chart
+function selection(){
+  let count=0,bytes=0
+  checks.forEach((box,i)=>{if(box.checked){count+=groups[i][0];bytes+=groups[i][1]}})
+  $('approve').disabled=!count
+  $('approve').textContent='Approve · '+mb(bytes)
+  return {count,bytes}
+}
+checks.forEach(box=>box.onchange=selection)
+function finish(allow){
+  if($('review').hidden)return
+  const {count,bytes}=selection()
+  if(allow&&!count)return
+  $('review').hidden=true
+  $('cleared').hidden=allow
+  $('reply').textContent=allow?'Demo complete. I removed '+count+' extra copies and kept all 1,279 unique files.':'I kept all 2,053 files. Nothing was removed.'
+  if(allow){
+    result.hidden=false
+    $('amount').textContent=mb(bytes)+' saved'
+    $('summary').textContent='300.89 → '+mb(300892011-bytes)+' in the demo'
+    const share=bytes/300892011*100
+    $('ring').style.background='conic-gradient(#103e36 '+(100-share)+'%,#ff521c 0)'
+    if(count===774&&window.lottie&&!reduced.matches&&location.protocol!=='file:'){
+      $('ring').style.background=''
+      chart=lottie.loadAnimation({container:$('ring'),renderer:'svg',loop:false,autoplay:true,path:'share.json'})
+      chart.addEventListener('data_failed',()=>$('ring').replaceChildren())
     }
-    frame=requestAnimationFrame(tick)
-  },2900)
+  }
+  $('reset').focus()
 }
-if(window.lottie&&!reduced.matches&&location.protocol!=='file:'){
-  chart=lottie.loadAnimation({container:ring,renderer:'svg',loop:false,autoplay:false,path:'share.json'})
-  chart.addEventListener('data_failed',()=>{chart=null;ring.replaceChildren()})
+$('approve').onclick=()=>finish(true)
+$('keep').onclick=()=>finish(false)
+$('reset').onclick=()=>{
+  clearTimeout(timer)
+  chart?.destroy()
+  chart=null
+  $('ring').replaceChildren()
+  $('user').hidden=$('review').hidden=result.hidden=$('reset').hidden=true
+  $('reply').className=''
+  $('reply').textContent='Want to see where you could save space? Send a request to try it.'
+  $('cleared').hidden=form.hidden=false
+  form.reset()
+  promptField.focus()
 }
-replay.hidden=false
-replay.onclick=play
-reduced.addEventListener('change',play)
-play()
-</script>
-</body></html>
+form.onsubmit=e=>{
+  e.preventDefault()
+  const request=promptField.value.trim()
+  if(!request||form.hidden)return
+  $('user').textContent=request
+  $('reset').hidden=$('user').hidden=false
+  form.hidden=true
+  $('reply').textContent='Checking 2,053 sample files…'
+  $('reply').className='busy'
+  const readOnly=/only scan|scan only|don.t (delete|remove|clean)|do not (delete|remove|clean)|no deletion|just (scan|show)|не видал|не чіпай/i.test(request)
+  timer=setTimeout(()=>{
+    $('reply').className=''
+    $('reply').textContent='I found 774 extra copies totaling 41.71 MB. '+(readOnly?'I left everything in place.':'Keep one of each file and remove the extras?')
+    if(!readOnly){
+      checks.forEach(box=>box.checked=true)
+      selection()
+      $('review').hidden=false
+      checks[0].focus({preventScroll:true})
+    }
+  },reduced.matches?0:1400)
+}
+</script></body></html>
