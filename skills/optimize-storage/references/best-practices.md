@@ -2,10 +2,16 @@
 
 | Workload | Useful default | When to keep more |
 | --- | --- | --- |
+| Research and browsing | Keep a source list with URLs, access dates and short notes. Reuse verified downloads across questions. | Retain cited evidence, relevant versions and page references so conclusions can be checked. |
+| Video editing | Reuse proxies, extracted frames and previews when source and edit settings match. Render only changed sections when supported. | Protect camera originals, project files, timelines and linked assets. Verify the final export and relink a test copy before retiring intermediates. |
+| Audio and transcription | Share one approved working track and reuse timestamped transcripts. | Preserve original recordings, stems and edits needed for remixing or subtitle sync. |
+| Documents and OCR | Process pages in batches and reuse extracted text by source revision and page number. | Keep original scans, annotations and page mappings until review is complete. |
+| Data analysis | Filter early, select needed columns and share a versioned input snapshot across notebooks. | Preserve the query, input version and settings needed to reproduce results. |
+| Parallel agents | Assign one producer per shared input. Pass a reference to the finished output instead of copying a workspace. | Never remove another worker’s files. Confirm all consumers have finished before retiring shared data. |
 | Crawls | Index source, version and content hash. Revalidate cached responses and checkpoint successful records. | Keep raw responses when reproducibility, licensing or debugging requires them. Never share private responses across accounts. |
 | Text and logs | Stream JSONL or CSV in bounded batches. Compress closed batches when a sample shows a benefit. Rotate logs using the existing tool. | Leave active logs alone. Preserve required audit history. |
 | Searchable records | Use an existing database or SQLite for indexed lookups and resumable writes. Keep stable keys and update changed rows. | Avoid new infrastructure for a single small export. Preserve the source until row counts and a round trip agree. |
-| Screenshots and video | Work from proxies or selected frames. Reference a saved image once. Reuse unchanged renders. | Protect masters, assets and timelines. Verify the archive and a test render before proposing removal of caches. |
+| Browser testing | Capture failures and meaningful visual changes. Reuse a single baseline per viewport. | Keep evidence for unresolved defects and required regression comparisons. |
 | Builds | Reuse the package manager's cache and supported cleanup commands. | Preserve locked dependencies and active worktrees. Check filesystem compatibility before moving a build cache. |
 
 ## Decide when to review

@@ -1,6 +1,8 @@
 # Optimize Storage Skill
 
-Help your AI coding assistant reuse files, avoid duplicate downloads and suggest safe cleanup.
+Help AI agents reuse files and cut down on temporary data during video editing, research, coding, data analysis and more.
+
+[See how it works across tasks](skills/optimize-storage/references/best-practices.md)
 
 ```sh
 npx skills add MelnixDev/optimize-storage-skill
