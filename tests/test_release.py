@@ -11,7 +11,7 @@ class Release(unittest.TestCase):
         with ZipFile(ROOT / 'docs/optimize-storage.zip') as archive:
             self.assertCountEqual(archive.namelist(), ['optimize-storage/' + n for n in names])
             for name in names:
-                self.assertEqual(archive.read('optimize-storage/' + name), (ROOT / name).read_bytes())
+                self.assertEqual(archive.read('optimize-storage/' + name), (ROOT / 'skills/optimize-storage' / name).read_bytes())
 
     def test_public_files(self):
         expected = {'index.html', 'player-license.txt', 'optimize-storage.zip',

@@ -26,7 +26,7 @@ check_site() {
   for path in .htaccess .env .env.local .git/HEAD .git/config .git/index backup.zip dump.sql error.log \
     index.html.bak index.html.old .index.html.swp 'index.html~' .vscode/settings.json \
     src/ src/index.js config.json package.json package-lock.json yarn.lock pnpm-lock.yaml \
-    node_modules/ scripts/scan.py SKILL.md tests/test_scan.py .github/workflows/test.yml \
+    node_modules/ scripts/scan.py SKILL.md skills/optimize-storage/SKILL.md skills/optimize-storage/scripts/scan.py tests/test_scan.py .github/workflows/test.yml \
     player.js player.9588432bec.js.map index.js.map style.scss; do
     request "$path"
     if [[ $code != 403 && $code != 404 ]] || markers; then bad "$path"; fi
